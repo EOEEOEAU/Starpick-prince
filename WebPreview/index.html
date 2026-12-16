@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>StarPick Prince · 摘星小王子 — C# / SQL / Python Adventure</title>
   <link rel="stylesheet" href="adventure.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     .story-switcher {
       display: grid;
@@ -976,24 +977,26 @@
           </div>
         </div>
 
-        <!-- Step 2: Google Login -->
+        <!-- Step 2: Real Google OAuth 2.0 Login / Sign Up -->
+        <div id="googleGisContainer" class="hidden" style="display:flex; justify-content:center; margin-bottom:8px;"></div>
         <button type="button" class="google-btn" id="googleLoginBtn">
-          <span class="google-g">G</span> 使用 Google 帳戶登入 / 註冊
+          <span class="google-g">G</span> 使用 Google 登入 (OAuth 2.0)
         </button>
 
-        <div id="googleChooserPanel" class="google-chooser hidden">
-          <div style="font-size:0.8rem; color:var(--muted); font-weight:700;">選擇 Google 帳戶 (Choose a Google Account):</div>
-          <button type="button" class="btn" data-google-acct="1" data-google-name="Alex Chan" data-google-email="alex.chan@gmail.com">🇬 Alex Chan (alex.chan@gmail.com)</button>
-          <button type="button" class="btn" data-google-acct="2" data-google-name="Ms. Wong (Educator)" data-google-email="wong.teacher@school.edu.hk">🇬 Ms. Wong (wong.teacher@school.edu.hk)</button>
+        <div id="googleSetupNotice" class="google-chooser hidden">
+          <div style="font-size:0.8rem; color:var(--gold); font-weight:800;">⚙️ Real Google OAuth Setup Required</div>
+          <div style="font-size:0.76rem; color:var(--muted); line-height:1.45;">
+            Paste your Google Cloud <strong>OAuth 2.0 Web Client ID</strong> (authorized origins: <code>https://starpicking.netlify.app</code> &amp; <code>http://localhost:8765</code>), or set <code>STARPICK_GOOGLE_CLIENT_ID</code> in <code>auth-config.js</code>:
+          </div>
           <div style="display:flex; gap:6px;">
-            <input type="email" id="googleCustomEmail" placeholder="yourname@gmail.com" style="flex:1; padding:7px 10px; border-radius:10px; border:1px solid var(--border); background:#08102a; color:var(--text);" />
-            <button type="button" class="btn btn-gold" id="googleCustomBtn">Go</button>
+            <input type="text" id="googleClientIdInput" placeholder="123456-abc.apps.googleusercontent.com" style="flex:1; padding:7px 10px; border-radius:10px; border:1px solid var(--border); background:#08102a; color:var(--text); font-size:0.8rem;" />
+            <button type="button" class="btn btn-gold" id="saveGoogleCidBtn">Save</button>
           </div>
         </div>
 
         <div class="auth-divider">OR / 或使用電郵</div>
 
-        <!-- Step 3: Email Sign In / Sign Up -->
+        <!-- Step 3: Email Sign In / Sign Up with 5-Rule Password Policy -->
         <form id="authForm" style="display:flex; flex-direction:column; gap:10px;">
           <div class="host-field hidden" id="authNameField">
             <label>暱稱 / Nickname</label>
@@ -1005,8 +1008,35 @@
           </div>
           <div class="host-field">
             <label>密碼 / Password</label>
-            <input type="password" id="authPasswordInput" placeholder="••••••" required />
+            <div style="display:flex; gap:6px;">
+              <input type="password" id="authPasswordInput" placeholder="At least 8 chars, A-z, 0-9, !@#" required style="flex:1;" />
+              <button type="button" class="btn" id="togglePwVisBtn" title="Show/Hide Password" style="padding:6px 10px;">👁️</button>
+            </div>
           </div>
+
+          <!-- Live 5-Rule Password Policy Checklist & Strength Meter (shown on Sign Up) -->
+          <div id="pwPolicyBox" class="hidden" style="background:rgba(8,14,38,0.85); border:1px solid rgba(255,216,107,0.3); border-radius:12px; padding:10px 12px; font-size:0.78rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-weight:800; color:var(--gold);">🔐 Password Policy</span>
+              <span id="pwStrengthLabel" style="font-weight:700; color:var(--muted);">Strength: Weak</span>
+            </div>
+            <div style="height:6px; background:rgba(255,255,255,0.12); border-radius:999px; overflow:hidden; margin-bottom:8px;">
+              <div id="pwStrengthFill" style="height:100%; width:0%; transition:width 0.2s ease, background 0.2s ease;"></div>
+            </div>
+            <div style="display:grid; gap:3px;">
+              <div id="pwRuleLen">○ 至少 8 個字元</div>
+              <div id="pwRuleUpper">○ 至少 1 個大寫英文字母 (A–Z)</div>
+              <div id="pwRuleLower">○ 至少 1 個小寫英文字母 (a–z)</div>
+              <div id="pwRuleNum">○ 至少 1 個數字 (0–9)</div>
+              <div id="pwRuleSpec">○ 至少 1 個特殊符號 (!@#$%...)</div>
+            </div>
+          </div>
+
+          <div class="host-field hidden" id="authConfirmField">
+            <label>確認密碼 / Confirm Password</label>
+            <input type="password" id="authConfirmInput" placeholder="Re-enter password" />
+          </div>
+
           <div id="authFeedbackMsg" style="font-size:0.86rem; min-height:20px;"></div>
           <button type="submit" class="btn btn-gold" id="authSubmitBtn" style="padding:10px; font-size:0.98rem;">🚀 立即登入</button>
         </form>
@@ -1031,7 +1061,8 @@
   <script src="world3d.js?v=4"></script>
   <script src="features-edtech.js"></script>
   <script src="tutorial-mode.js?v=2"></script>
-  <script src="auth-visitor.js?v=4"></script>
+  <script src="auth-config.js?v=1"></script>
+  <script src="auth-visitor.js?v=5"></script>
   <script src="adventure.js?v=5"></script>
 </body>
 </html>

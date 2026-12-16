@@ -1,15 +1,17 @@
 // =========================================================================
-// AUTHENTICATION, HUMAN VERIFICATION & VISITOR COUNTER MODULE
+// REAL GOOGLE IDENTITY SERVICES (GIS) AUTH + PASSWORD POLICY + VISITOR COUNTER
 // Features:
-//  - Persistent Visitor Counter backed by /api/visitors (with local fallback)
-//  - Interactive Human Verification (Star-to-Moon Slider + Math fallback)
-//  - Google Login (GIS-ready + instant local Google account chooser)
-//  - Email Sign Up & Sign In with local session persistence & Sign Out
+//  - Real Google Sign-In / Sign-Up via Google Identity Services (JWT ID token)
+//  - Strict 5-rule Password Policy with live visual checklist & strength meter
+//  - Confirm Password & salted SHA-256 hashing via Web Crypto API (no plaintext!)
+//  - Interactive Human Verification (Star-to-Moon slider + math check)
+//  - Persistent Visitor Counter backed by /api/visitors
 // =========================================================================
 
 window.StarWishAuth = (() => {
-  const USERS_KEY = "starwish_users_v1";
+  const USERS_KEY = "starpick_users_v2";
   const SESSION_KEY = "starwish_auth_session_v1";
+  const GOOGLE_CID_KEY = "starpick_google_client_id_v1";
   const VISIT_SESSION_FLAG = "starwish_visit_counted_v1";
 
   let currentUser = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
@@ -17,10 +19,17 @@ window.StarWishAuth = (() => {
   let humanVerified = false;
   let mathA = 3, mathB = 4;
   let visitorStats = { totalVisitors: 128, todayVisitors: 14 };
+  let gisInitializedForClientId = "";
 
   function isEn() {
     const sel = document.getElementById("langSelect");
     return sel && sel.value === "en-US";
+  }
+
+  function getGoogleClientId() {
+    const saved = (localStorage.getItem(GOOGLE_CID_KEY) || "").trim();
+    const configured = (window.STARPICK_GOOGLE_CLIENT_ID || "").trim();
+    return configured || saved;
   }
 
   // =======================================================================
@@ -36,7 +45,6 @@ window.StarWishAuth = (() => {
         sessionStorage.setItem(VISIT_SESSION_FLAG, "1");
       }
     } catch {
-      // Fallback if opened offline via file://
       const localCount = Number(localStorage.getItem("starwish_local_visitors") || "128") + 1;
       localStorage.setItem("starwish_local_visitors", String(localCount));
       visitorStats = { totalVisitors: localCount, todayVisitors: Math.max(1, localCount - 114) };
@@ -55,7 +63,91 @@ window.StarWishAuth = (() => {
   }
 
   // =======================================================================
-  // 2. HUMAN VERIFICATION (STAR SLIDER + ACCESSIBLE MATH CHECK)
+  // 2. PASSWORD POLICY & SALTED SHA-256 HASHING (WEB CRYPTO API)
+  // =======================================================================
+  function evaluatePasswordPolicy(pw) {
+    const s = pw || "";
+    const checks = {
+      length: s.length >= 8,
+      upper: /[A-Z]/.test(s),
+      lower: /[a-z]/.test(s),
+      number: /[0-9]/.test(s),
+      special: /[^A-Za-z0-9]/.test(s)
+    };
+    const score = Object.values(checks).filter(Boolean).length;
+    return { checks, score, valid: score === 5 };
+  }
+
+  function renderPasswordPolicyUi() {
+    const box = document.getElementById("pwPolicyBox");
+    if (!box) return;
+    box.classList.toggle("hidden", authMode !== "signup");
+    if (authMode !== "signup") return;
+
+    const pw = document.getElementById("authPasswordInput").value || "";
+    const res = evaluatePasswordPolicy(pw);
+    const en = isEn();
+
+    const rules = [
+      { id: "pwRuleLen", ok: res.checks.length, text: en ? "At least 8 characters" : "至少 8 個字元" },
+      { id: "pwRuleUpper", ok: res.checks.upper, text: en ? "At least 1 uppercase letter (A–Z)" : "至少 1 個大寫英文字母 (A–Z)" },
+      { id: "pwRuleLower", ok: res.checks.lower, text: en ? "At least 1 lowercase letter (a–z)" : "至少 1 個小寫英文字母 (a–z)" },
+      { id: "pwRuleNum", ok: res.checks.number, text: en ? "At least 1 number (0–9)" : "至少 1 個數字 (0–9)" },
+      { id: "pwRuleSpec", ok: res.checks.special, text: en ? "At least 1 special character (!@#$%...)" : "至少 1 個特殊符號 (!@#$%...)" }
+    ];
+
+    rules.forEach(r => {
+      const el = document.getElementById(r.id);
+      if (el) {
+        el.textContent = `${r.ok ? "✅" : "○"} ${r.text}`;
+        el.style.color = r.ok ? "var(--mint)" : "var(--muted)";
+      }
+    });
+
+    const bar = document.getElementById("pwStrengthFill");
+    const lbl = document.getElementById("pwStrengthLabel");
+    if (bar && lbl) {
+      const pct = (res.score / 5) * 100;
+      bar.style.width = `${pct}%`;
+      if (res.score <= 2) {
+        bar.style.background = "#ff5e7e";
+        lbl.textContent = en ? "Strength: Weak" : "密碼強度：弱";
+      } else if (res.score <= 4) {
+        bar.style.background = "#ffb830";
+        lbl.textContent = en ? "Strength: Medium" : "密碼強度：中";
+      } else {
+        bar.style.background = "#57e6a8";
+        lbl.textContent = en ? "Strength: Strong ✅" : "密碼強度：強 ✅";
+      }
+    }
+  }
+
+  async function hashPassword(password, salt) {
+    const data = new TextEncoder().encode(`${salt}:${password}`);
+    if (window.crypto && window.crypto.subtle) {
+      const buf = await window.crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    // Minimal fallback if crypto.subtle unavailable on non-secure origin
+    let h = 2166136261;
+    for (let i = 0; i < data.length; i++) {
+      h ^= data[i];
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+
+  function generateSalt() {
+    if (window.crypto && window.crypto.getRandomValues) {
+      const arr = new Uint8Array(12);
+      window.crypto.getRandomValues(arr);
+      return Array.from(arr).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    return Math.random().toString(36).slice(2) + Date.now().toString(36);
+  }
+
+  // =======================================================================
+  // 3. HUMAN VERIFICATION
   // =======================================================================
   function resetHumanVerification() {
     humanVerified = false;
@@ -95,6 +187,7 @@ window.StarWishAuth = (() => {
         ? "✅ Human Verified! You can now sign in or sign up."
         : "✅ 已通過人類驗證！現在可以登入或註冊。";
     }
+    renderGoogleSignInWidget();
   }
 
   function ensureHumanVerified() {
@@ -109,7 +202,96 @@ window.StarWishAuth = (() => {
   }
 
   // =======================================================================
-  // 3. AUTHENTICATION (GOOGLE LOGIN + EMAIL SIGN UP / SIGN IN)
+  // 4. REAL GOOGLE IDENTITY SERVICES (GIS) OAUTH SIGN-IN & SIGN-UP
+  // =======================================================================
+  function decodeJwtPayload(jwt) {
+    const parts = (jwt || "").split(".");
+    if (parts.length < 2) return null;
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const json = decodeURIComponent(atob(base64).split("").map(c =>
+      "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)
+    ).join(""));
+    return JSON.parse(json);
+  }
+
+  function handleRealGoogleCredential(response) {
+    if (!ensureHumanVerified()) return;
+    try {
+      const payload = decodeJwtPayload(response.credential);
+      if (!payload || !payload.email) {
+        showAuthMessage(isEn() ? "Invalid Google credential." : "Google 憑證無效。", true);
+        return;
+      }
+
+      const users = loadUsers();
+      let existing = users.find(u => u.email === payload.email.toLowerCase());
+      if (!existing) {
+        // Real Google Sign-Up: create account record from verified Google profile
+        existing = {
+          name: payload.name || payload.email.split("@")[0],
+          email: payload.email.toLowerCase(),
+          picture: payload.picture || "",
+          googleSub: payload.sub,
+          provider: "google",
+          createdAt: new Date().toISOString()
+        };
+        users.push(existing);
+        saveUsers(users);
+      }
+
+      setSession({
+        name: existing.name,
+        email: existing.email,
+        picture: existing.picture || payload.picture || "",
+        provider: "google"
+      });
+
+      showAuthMessage(
+        isEn() ? `✅ Signed in with Google as ${existing.name}!` : `✅ 已透過 Google 帳戶「${existing.name}」登入！`,
+        false
+      );
+      setTimeout(() => document.getElementById("authModal").classList.add("hidden"), 650);
+    } catch (err) {
+      showAuthMessage(isEn() ? "Google Sign-In failed." : "Google 登入失敗。", true);
+    }
+  }
+
+  function renderGoogleSignInWidget() {
+    const clientId = getGoogleClientId();
+    const gisContainer = document.getElementById("googleGisContainer");
+    const setupNotice = document.getElementById("googleSetupNotice");
+    const fallbackBtn = document.getElementById("googleLoginBtn");
+
+    if (!gisContainer) return;
+
+    if (clientId && window.google && window.google.accounts && window.google.accounts.id) {
+      if (gisInitializedForClientId !== clientId) {
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: handleRealGoogleCredential,
+          auto_select: false
+        });
+        gisInitializedForClientId = clientId;
+      }
+      gisContainer.innerHTML = "";
+      window.google.accounts.id.renderButton(gisContainer, {
+        theme: "outline",
+        size: "large",
+        width: 380,
+        text: authMode === "signup" ? "signup_with" : "signin_with",
+        shape: "pill"
+      });
+      gisContainer.classList.remove("hidden");
+      if (fallbackBtn) fallbackBtn.classList.add("hidden");
+      if (setupNotice) setupNotice.classList.add("hidden");
+    } else {
+      gisContainer.classList.add("hidden");
+      if (fallbackBtn) fallbackBtn.classList.remove("hidden");
+    }
+  }
+
+  // =======================================================================
+  // 5. SESSION & EMAIL SIGN-UP / SIGN-IN
   // =======================================================================
   function loadUsers() {
     return JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
@@ -121,11 +303,8 @@ window.StarWishAuth = (() => {
 
   function setSession(user) {
     currentUser = user;
-    if (user) {
-      localStorage.setItem(SESSION_KEY, JSON.stringify(user));
-    } else {
-      localStorage.removeItem(SESSION_KEY);
-    }
+    if (user) localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+    else localStorage.removeItem(SESSION_KEY);
     refreshAuthUi();
   }
 
@@ -198,7 +377,9 @@ window.StarWishAuth = (() => {
 
     const googleBtn = document.getElementById("googleLoginBtn");
     if (googleBtn) {
-      googleBtn.innerHTML = `<span class="google-g">G</span> ${en ? "Continue with Google" : "使用 Google 帳戶登入 / 註冊"}`;
+      googleBtn.innerHTML = `<span class="google-g">G</span> ${authMode === "signup"
+        ? (en ? "Sign up with Google (OAuth 2.0)" : "使用 Google 註冊新帳戶 (OAuth 2.0)")
+        : (en ? "Sign in with Google (OAuth 2.0)" : "使用 Google 登入 (OAuth 2.0)")}`;
     }
 
     const submitBtn = document.getElementById("authSubmitBtn");
@@ -209,10 +390,12 @@ window.StarWishAuth = (() => {
     }
 
     const signOutBtn = document.getElementById("authSignOutBtn");
-    if (signOutBtn) signOutBtn.textContent = en ? "🚪 Sign Out" : "🚪 登出帳戶";
+    if (signOutBtn) signOutBtn.textContent = en ? "🚪 Log Off" : "🚪 登出帳戶";
 
-    const nameRow = document.getElementById("authNameField");
-    if (nameRow) nameRow.classList.toggle("hidden", authMode !== "signup");
+    document.getElementById("authNameField").classList.toggle("hidden", authMode !== "signup");
+    document.getElementById("authConfirmField").classList.toggle("hidden", authMode !== "signup");
+    renderPasswordPolicyUi();
+    renderGoogleSignInWidget();
 
     const signedInPanel = document.getElementById("authSignedInPanel");
     const formPanel = document.getElementById("authFormPanel");
@@ -224,8 +407,12 @@ window.StarWishAuth = (() => {
     if (currentUser) {
       const infoEl = document.getElementById("authSignedInInfo");
       if (infoEl) {
-        const badge = currentUser.provider === "google" ? "Google Account" : "Email Account";
+        const badge = currentUser.provider === "google" ? "Google OAuth Account" : "Email Account (SHA-256)";
+        const avatarHtml = currentUser.picture
+          ? `<img src="${escapeHtml(currentUser.picture)}" alt="avatar" style="width:64px;height:64px;border-radius:50%;border:2px solid var(--gold);margin-bottom:8px;" />`
+          : `<div style="font-size:3rem; margin-bottom:8px;">🧑‍💻</div>`;
         infoEl.innerHTML = `
+          ${avatarHtml}
           <div style="font-size:1.1rem; font-weight:800; color:var(--gold);">${escapeHtml(currentUser.name)}</div>
           <div style="color:var(--muted); font-size:0.9rem; margin-top:4px;">${escapeHtml(currentUser.email)}</div>
           <div style="margin-top:8px;"><span class="stat-chip">${badge} · ✅ Verified</span></div>
@@ -243,7 +430,6 @@ window.StarWishAuth = (() => {
 
   function openAuthModal(defaultMode = "signin") {
     authMode = defaultMode;
-    document.getElementById("googleChooserPanel").classList.add("hidden");
     showAuthMessage("", false);
     if (!currentUser) resetHumanVerification();
     setAuthTab(authMode);
@@ -255,47 +441,72 @@ window.StarWishAuth = (() => {
     authMode = mode;
     document.getElementById("authTabSignIn").classList.toggle("active", mode === "signin");
     document.getElementById("authTabSignUp").classList.toggle("active", mode === "signup");
-    document.getElementById("authNameField").classList.toggle("hidden", mode !== "signup");
     renderAuthModalTexts();
   }
 
-  function handleEmailAuthSubmit(e) {
+  async function handleEmailAuthSubmit(e) {
     e.preventDefault();
     if (!ensureHumanVerified()) return;
 
     const email = (document.getElementById("authEmailInput").value || "").trim().toLowerCase();
-    const password = (document.getElementById("authPasswordInput").value || "").trim();
+    const password = document.getElementById("authPasswordInput").value || "";
+    const confirmPw = document.getElementById("authConfirmInput").value || "";
     const nickname = (document.getElementById("authNameInput").value || "").trim();
 
-    if (!email || !email.includes("@")) {
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       showAuthMessage(isEn() ? "Please enter a valid email address." : "請輸入有效的電郵地址。", true);
-      return;
-    }
-    if (password.length < 4) {
-      showAuthMessage(isEn() ? "Password must be at least 4 characters." : "密碼至少需要 4 個字元。", true);
       return;
     }
 
     const users = loadUsers();
     if (authMode === "signup") {
-      if (!nickname) {
-        showAuthMessage(isEn() ? "Please enter a display nickname." : "請輸入你的暱稱。", true);
+      if (!nickname || nickname.length < 2) {
+        showAuthMessage(isEn() ? "Please enter a nickname (at least 2 characters)." : "請輸入至少 2 個字元的暱稱。", true);
+        return;
+      }
+      const policy = evaluatePasswordPolicy(password);
+      if (!policy.valid) {
+        showAuthMessage(
+          isEn()
+            ? "Password does not meet all 5 security policy requirements above."
+            : "密碼未符合上方全部 5 項安全規則（8字元、大小寫、數字及特殊符號）。",
+          true
+        );
+        return;
+      }
+      if (password !== confirmPw) {
+        showAuthMessage(isEn() ? "Passwords do not match." : "兩次輸入的密碼不一致。", true);
         return;
       }
       if (users.some(u => u.email === email)) {
         showAuthMessage(isEn() ? "This email is already registered. Please Sign In." : "此電郵已註冊，請直接登入。", true);
         return;
       }
-      const newUser = { name: nickname, email, password, provider: "email", createdAt: new Date().toISOString() };
+
+      const salt = generateSalt();
+      const passwordHash = await hashPassword(password, salt);
+      const newUser = {
+        name: nickname,
+        email,
+        salt,
+        passwordHash,
+        provider: "email",
+        createdAt: new Date().toISOString()
+      };
       users.push(newUser);
       saveUsers(users);
       setSession({ name: newUser.name, email: newUser.email, provider: "email" });
       showAuthMessage(isEn() ? "🎉 Account created & signed in!" : "🎉 註冊成功並已自動登入！", false);
       setTimeout(() => document.getElementById("authModal").classList.add("hidden"), 700);
     } else {
-      const found = users.find(u => u.email === email && u.password === password);
+      const found = users.find(u => u.email === email && u.provider === "email");
       if (!found) {
-        showAuthMessage(isEn() ? "Invalid email or password (or sign up first)." : "電郵或密碼錯誤（如未有帳戶請先點「註冊新帳戶」）。", true);
+        showAuthMessage(isEn() ? "Account not found. Please Sign Up first." : "找不到此電郵帳戶，請先點「註冊新帳戶」。", true);
+        return;
+      }
+      const candidateHash = await hashPassword(password, found.salt);
+      if (candidateHash !== found.passwordHash) {
+        showAuthMessage(isEn() ? "Incorrect password. Please try again." : "密碼不正確，請重試。", true);
         return;
       }
       setSession({ name: found.name, email: found.email, provider: "email" });
@@ -304,20 +515,12 @@ window.StarWishAuth = (() => {
     }
   }
 
-  function completeGoogleSignIn(name, email) {
-    if (!ensureHumanVerified()) return;
-    setSession({ name, email, provider: "google" });
-    document.getElementById("googleChooserPanel").classList.add("hidden");
-    showAuthMessage(isEn() ? `✅ Signed in with Google as ${name}!` : `✅ 已使用 Google 帳戶「${name}」登入！`, false);
-    setTimeout(() => document.getElementById("authModal").classList.add("hidden"), 650);
-  }
-
   function escapeHtml(s) {
     return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
   // =======================================================================
-  // 4. WIRE DOM EVENTS ON LOAD
+  // 6. WIRE DOM EVENTS ON LOAD
   // =======================================================================
   function init() {
     initVisitorCounter();
@@ -341,42 +544,67 @@ window.StarWishAuth = (() => {
         quickLang.value = mainLang.value;
       });
     }
+
     document.getElementById("authTabSignIn").addEventListener("click", () => setAuthTab("signin"));
     document.getElementById("authTabSignUp").addEventListener("click", () => setAuthTab("signup"));
     document.getElementById("authForm").addEventListener("submit", handleEmailAuthSubmit);
 
-    // Human Verification Slider
+    // Live Password Policy validation
+    document.getElementById("authPasswordInput").addEventListener("input", renderPasswordPolicyUi);
+
+    // Show / Hide Password toggle
+    const togglePwBtn = document.getElementById("togglePwVisBtn");
+    if (togglePwBtn) {
+      togglePwBtn.addEventListener("click", () => {
+        const pw = document.getElementById("authPasswordInput");
+        const cf = document.getElementById("authConfirmInput");
+        const show = pw.type === "password";
+        pw.type = show ? "text" : "password";
+        if (cf) cf.type = show ? "text" : "password";
+        togglePwBtn.textContent = show ? "🙈" : "👁️";
+      });
+    }
+
+    // Human Verification Slider & Math
     const slider = document.getElementById("humanSlider");
     slider.addEventListener("input", () => {
       if (Number(slider.value) >= 92) markHumanVerified();
     });
-
-    // Human Verification Accessible Math Fallback
-    const mathInput = document.getElementById("humanMathInput");
-    mathInput.addEventListener("input", () => {
-      if (Number(mathInput.value.trim()) === mathA + mathB) markHumanVerified();
+    document.getElementById("humanMathInput").addEventListener("input", () => {
+      if (Number(document.getElementById("humanMathInput").value.trim()) === mathA + mathB) markHumanVerified();
     });
 
-    // Google Login Button
+    // Real Google OAuth Button / Client ID Setup
     document.getElementById("googleLoginBtn").addEventListener("click", () => {
       if (!ensureHumanVerified()) return;
-      document.getElementById("googleChooserPanel").classList.toggle("hidden");
-    });
-
-    document.querySelectorAll("[data-google-acct]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        completeGoogleSignIn(btn.dataset.googleName, btn.dataset.googleEmail);
-      });
-    });
-
-    document.getElementById("googleCustomBtn").addEventListener("click", () => {
-      const email = (document.getElementById("googleCustomEmail").value || "").trim();
-      if (!email || !email.includes("@")) {
-        showAuthMessage(isEn() ? "Please enter a valid Google email." : "請輸入有效的 Google 電郵。", true);
+      const cid = getGoogleClientId();
+      if (!cid) {
+        document.getElementById("googleSetupNotice").classList.toggle("hidden");
+        const cidInput = document.getElementById("googleClientIdInput");
+        if (cidInput) cidInput.value = cid;
         return;
       }
-      const name = email.split("@")[0];
-      completeGoogleSignIn(name, email);
+      renderGoogleSignInWidget();
+      if (window.google && window.google.accounts && window.google.accounts.id) {
+        window.google.accounts.id.prompt();
+      }
+    });
+
+    document.getElementById("saveGoogleCidBtn").addEventListener("click", () => {
+      const val = (document.getElementById("googleClientIdInput").value || "").trim();
+      if (!val.endsWith(".apps.googleusercontent.com")) {
+        showAuthMessage(
+          isEn()
+            ? "Client ID should end with .apps.googleusercontent.com"
+            : "Google Client ID 格式應以 .apps.googleusercontent.com 結尾。",
+          true
+        );
+        return;
+      }
+      localStorage.setItem(GOOGLE_CID_KEY, val);
+      document.getElementById("googleSetupNotice").classList.add("hidden");
+      showAuthMessage(isEn() ? "✅ Google OAuth Client ID saved! Click the Google button above." : "✅ 已儲存 Google OAuth Client ID！請點擊上方 Google 登入按鈕。", false);
+      renderGoogleSignInWidget();
     });
 
     const performLogOff = () => {
@@ -388,10 +616,8 @@ window.StarWishAuth = (() => {
     const hdrLogOff = document.getElementById("headerLogOffBtn");
     if (hdrLogOff) hdrLogOff.addEventListener("click", performLogOff);
 
-    // Keep text in sync when language changes
-    const langSel = document.getElementById("langSelect");
-    if (langSel) {
-      langSel.addEventListener("change", () => refreshAuthUi());
+    if (mainLang) {
+      mainLang.addEventListener("change", () => refreshAuthUi());
     }
   }
 

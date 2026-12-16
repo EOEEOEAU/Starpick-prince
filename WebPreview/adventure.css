@@ -546,6 +546,8 @@ canvas#starfallCanvas {
 .modal {
   width: 100%;
   max-width: 560px;
+  max-height: 92vh;
+  overflow-y: auto;
   background: #162554;
   border: 1px solid var(--border);
   border-radius: 22px;
