@@ -1,0 +1,16 @@
+{
+  "name": "StarWishPrince.ClassroomMode",
+  "rootNamespace": "StarWishPrince.ClassroomMode",
+  "references": [
+    "StarWishPrince.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

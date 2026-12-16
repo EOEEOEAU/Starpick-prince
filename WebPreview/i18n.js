@@ -1,0 +1,158 @@
+// =========================================================================
+// FULL ENGLISH & FULL CHINESE (CANTONESE / TRADITIONAL) I18N DICTIONARY
+// =========================================================================
+
+window.STARWISH_I18N = {
+  zh: {
+    appTitle: "摘星小王子 (StarPick Prince) · C# / SQL / Python 星夜大冒險",
+    appSubtitle: "Built by Ejoe TSO · 3 大獨立故事 × 各 10 關 · 零基礎教學 · Top 10 · 雙人對戰",
+    guideOn: "📖 教學：開",
+    guideOff: "📖 教學：關",
+    bgmOn: "🎵 音樂：開",
+    bgmOff: "🎵 音樂：關",
+    sfxOn: "🔊 音效：開",
+    sfxOff: "🔇 音效：關",
+    hostBattle: "⚔️ 教師雙人對戰",
+    leaderboard: "🏆 Top 10",
+    report: "📊 報告",
+    backMap: "⬅️ 返回地圖",
+    retreatMap: "⬅️ 撤退回地圖",
+    reviewGuide: "📖 重溫教學",
+    speakBtn: "🔊 語音講解",
+    hintBtn: "💡 提示",
+    restartBtn: "🔄 重新挑戰",
+    clearBtn: "🔄 清空重組",
+    runBtn: "▶ 執行腳本",
+    relicLabel: "10 件寶物：",
+    mapSpeaker: "摘星小王子 · 星夜領航員",
+    lbTitle: "🏆 Top 10 榮譽排行榜",
+    lbToday: "📅 今日",
+    lbWeekly: "📆 本週",
+    lbMonthly: "🗓️ 本月",
+    lbColPlayer: "學生",
+    lbColStory: "故事",
+    lbColScore: "分數",
+    mpTitle: "⚔️ 教師主持 · 雙人分割畫面對戰",
+    mpBack: "⬅️ 結束對戰返回地圖",
+    mpDesc: "教師可任選現有故事與 Level 1–10 關卡，讓兩位學生在同一分割畫面同步對戰！(滑鼠／觸控，或鍵盤 P1: 1-4 vs P2: U I O P)",
+    mpStoryLbl: "選擇故事",
+    mpLevelLbl: "選擇關卡階段",
+    mpP1Lbl: "Player 1 名稱（藍色左畫面）",
+    mpP2Lbl: "Player 2 名稱（金色右畫面）",
+    mpStartBtn: "🚀 教師開賽！啟動雙人分割對戰",
+    mpPause: "⏸️ 暫停",
+    mpResume: "▶️ 繼續",
+    mpEndNow: "🏁 結算勝負",
+    victoryBack: "返回冒險地圖 🗺️",
+    stories: {
+      csharp: { title: "故事一：C# 星光編譯王國", desc: "Lv.1 – Lv.10 · 型別 → LINQ → 非同步 → NullRef 魔王", mapTitle: "🔷 故事一：C# 星光編譯王國 (Level 1 → Level 10)" },
+      sql: { title: "故事二：SQL 銀河資料庫傳說", desc: "Lv.1 – Lv.10 · SELECT → JOIN → 交易 → SQLi 魔王", mapTitle: "🗄️ 故事二：SQL 銀河資料庫傳說 (Level 1 → Level 10)" },
+      python: { title: "故事三：Python 森林魔法學院", desc: "Lv.1 – Lv.10 · 基礎 → Dict → Pandas → 迷霧魔女", mapTitle: "🐍 故事三：Python 森林魔法學院 (Level 1 → Level 10)" }
+    },
+    levelTitles: null // Uses native Chinese titles in stories-data.js
+  },
+
+  en: {
+    appTitle: "StarPick Prince · C# / SQL / Python Starry Adventure",
+    appSubtitle: "Built by Ejoe TSO · 3 Stories × 10 Levels · Zero-to-Hero Tutorial · Top 10 · 2P Battle",
+    guideOn: "📖 Guide: ON",
+    guideOff: "📖 Guide: OFF",
+    bgmOn: "🎵 Music: ON",
+    bgmOff: "🎵 Music: OFF",
+    sfxOn: "🔊 SFX: ON",
+    sfxOff: "🔇 SFX: OFF",
+    hostBattle: "⚔️ Host 2P Battle",
+    leaderboard: "🏆 Top 10",
+    report: "📊 Report",
+    backMap: "⬅️ Back to Map",
+    retreatMap: "⬅️ Retreat to Map",
+    reviewGuide: "📖 Review Guide",
+    speakBtn: "🔊 Read Aloud",
+    hintBtn: "💡 Hint",
+    restartBtn: "🔄 Restart",
+    clearBtn: "🔄 Clear",
+    runBtn: "▶ Run Script",
+    relicLabel: "10 Relics:",
+    mapSpeaker: "StarPick Prince · Coding Navigator",
+    lbTitle: "🏆 Top 10 Leaderboard",
+    lbToday: "📅 Today",
+    lbWeekly: "📆 Weekly",
+    lbMonthly: "🗓️ Monthly",
+    lbColPlayer: "Player",
+    lbColStory: "Story",
+    lbColScore: "Score",
+    mpTitle: "⚔️ Educator Host · 2-Player Split-Screen Battle",
+    mpBack: "⬅️ End Match & Back to Map",
+    mpDesc: "Educators can pick any Story and Level 1–10 stage for two students to battle side-by-side! (Touch/Mouse or Keyboard P1: 1-4 vs P2: U I O P)",
+    mpStoryLbl: "Select Story",
+    mpLevelLbl: "Select Level Stage",
+    mpP1Lbl: "Player 1 Name (Left Blue Screen)",
+    mpP2Lbl: "Player 2 Name (Right Gold Screen)",
+    mpStartBtn: "🚀 Start 2-Player Split-Screen Battle!",
+    mpPause: "⏸️ Pause",
+    mpResume: "▶️ Resume",
+    mpEndNow: "🏁 End & Score",
+    victoryBack: "Back to World Map 🗺️",
+    stories: {
+      csharp: {
+        title: "Story 1: C# Starlight Kingdom",
+        desc: "Lv.1 – Lv.10 · Types → LINQ → Async → NullRef Boss",
+        mapTitle: "🔷 Story 1: C# Starlight Kingdom (Level 1 → Level 10)",
+        subtitle: "Master C# from variables & loops to LINQ, async/await, and architecture!",
+        intro: "Prologue: The NullRef Frost King froze the 10 Compiler Towers! Start at Level 1 and master C# step by step!"
+      },
+      sql: {
+        title: "Story 2: SQL Galaxy Legend",
+        desc: "Lv.1 – Lv.10 · SELECT → JOIN → Txn → SQLi Boss",
+        mapTitle: "🗄️ Story 2: SQL Galaxy Legend (Level 1 → Level 10)",
+        subtitle: "Master SQL from SELECT & DML to JOINs, window functions, and security!",
+        intro: "Prologue: The SQL Injection Shadow King scrambled the Galaxy Tables! Start at Level 1 to restore the database!"
+      },
+      python: {
+        title: "Story 3: Python Magic Academy",
+        desc: "Lv.1 – Lv.10 · Basics → Dict → Pandas → Mist Witch",
+        mapTitle: "🐍 Story 3: Python Magic Academy (Level 1 → Level 10)",
+        subtitle: "Master Python from print & functions to comprehensions, Pandas, and asyncio!",
+        intro: "Prologue: The IndentationError Mist Witch scrambled the academy scripts! Journey from Level 1 to Level 10!"
+      }
+    },
+    levelTitles: {
+      csharp: {
+        1: { title: "Variable Lake", type: "Types & Basics" },
+        2: { title: "Loop Bridge", type: "Control Flow Catcher" },
+        3: { title: "Method Tower", type: "Build & Run C#" },
+        4: { title: "OOP Forest", type: "OOP Lantern Riddles" },
+        5: { title: "Compiler Outpost", type: "Lv.5 Mid-Boss" },
+        6: { title: "Generics Cave", type: "Dict & HashSet" },
+        7: { title: "LINQ Canyon", type: "Fast LINQ Catcher" },
+        8: { title: "Async Forge", type: "LINQ & Async Scripts" },
+        9: { title: "Architect Woods", type: "Perf & DI Riddles" },
+        10: { title: "Frost Castle", type: "Lv.10 Final Boss" }
+      },
+      sql: {
+        1: { title: "SELECT Harbor", type: "SQL Query Basics" },
+        2: { title: "DML Bridge", type: "INSERT/UPDATE Catcher" },
+        3: { title: "SQL Script Tower", type: "Build & Run SQL" },
+        4: { title: "Group & Key Woods", type: "HAVING & Keys" },
+        5: { title: "Index Outpost", type: "Lv.5 Mid-Boss" },
+        6: { title: "JOIN Bay", type: "INNER & LEFT JOIN" },
+        7: { title: "Subquery Canyon", type: "IN / EXISTS Catcher" },
+        8: { title: "Txn Forge Tower", type: "JOIN & Transactions" },
+        9: { title: "Window Woods", type: "ROW_NUMBER & Views" },
+        10: { title: "Shadow Castle", type: "Lv.10 Final Boss" }
+      },
+      python: {
+        1: { title: "Firefly Pool", type: "Python Basics" },
+        2: { title: "Indent Bridge", type: "Flow Catcher" },
+        3: { title: "Script Spire", type: "Build & Run Python" },
+        4: { title: "Dict & Slice Woods", type: "List / Dict Riddles" },
+        5: { title: "Forest Outpost", type: "Lv.5 Mid-Boss" },
+        6: { title: "Comprehension Glade", type: "Pythonic Syntax" },
+        7: { title: "StdLib Canyon", type: "json / yield Catcher" },
+        8: { title: "Data Science Forge", type: "Pandas & JSON" },
+        9: { title: "Decorator Woods", type: "Async & Decorators" },
+        10: { title: "Mist Spire", type: "Lv.10 Final Boss" }
+      }
+    }
+  }
+};

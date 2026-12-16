@@ -1,0 +1,17 @@
+{
+  "name": "StarWishPrince.AdventureWorld",
+  "rootNamespace": "StarWishPrince.AdventureWorld",
+  "references": [
+    "StarWishPrince.Core",
+    "StarWishPrince.MiniGameFramework"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "chapters": [
+    {
+      "chapterId": "ch01_starry_reunion",
+      "title": "第一章：星夜的失落部首",
+      "requiredStars": 0,
+      "requiredMiniGames": [],
+      "startNodeId": "n1",
+      "nodes": [
+        {
+          "nodeId": "n1",
+          "speakerName": "星願小王子",
+          "portraitKey": "prince_wonder",
+          "audioKey": "dlg_ch01_n1",
+          "text": "呀！昨晚一場流星雨，把星願圖書館裡的漢字部首都吹散了……",
+          "nextNodeId": "n2",
+          "choices": []
+        },
+        {
+          "nodeId": "n2",
+          "speakerName": "星願小王子",
+          "portraitKey": "prince_happy",
+          "audioKey": "dlg_ch01_n2",
+          "text": "小夥伴，你可以幫我把「部首」重新拼回漢字裡，讓星夜重圓嗎？",
+          "nextNodeId": "",
+          "choices": [
+            {
+              "label": "沒問題！先去玩「部首拼字」",
+              "nextNodeId": "n3_radical",
+              "actionTag": "launch_radical_matching"
+            },
+            {
+              "label": "我想先練習「筆順寫字」",
+              "nextNodeId": "n3_handwriting",
+              "actionTag": "launch_handwriting"
+            }
+          ]
+        },
+        {
+          "nodeId": "n3_radical",
+          "speakerName": "星願小王子",
+          "portraitKey": "prince_celebrate",
+          "audioKey": "dlg_ch01_n3_rad",
+          "text": "太好了！我們出發去收集發光的部首星星吧！",
+          "nextNodeId": "",
+          "choices": []
+        },
+        {
+          "nodeId": "n3_handwriting",
+          "speakerName": "星願小王子",
+          "portraitKey": "prince_celebrate",
+          "audioKey": "dlg_ch01_n3_hw",
+          "text": "好主意！拿起星光畫筆，一筆一畫把漢字寫亮吧！",
+          "nextNodeId": "",
+          "choices": []
+        }
+      ]
+    },
+    {
+      "chapterId": "ch02_lantern_bridge",
+      "title": "第二章：月光燈橋",
+      "requiredStars": 2,
+      "requiredMiniGames": ["radical_matching"],
+      "startNodeId": "n1",
+      "nodes": [
+        {
+          "nodeId": "n1",
+          "speakerName": "星願小王子",
+          "portraitKey": "prince_happy",
+          "audioKey": "dlg_ch02_n1",
+          "text": "你看！因為你收集了星願星星，月光燈橋重新亮起來了！",
+          "nextNodeId": "",
+          "choices": []
+        }
+      ]
+    }
+  ]
+}

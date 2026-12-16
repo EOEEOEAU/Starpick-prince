@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "characters": [
+    {
+      "character": "一",
+      "gradeLevel": "P1",
+      "strokes": [
+        {
+          "strokeName": "橫",
+          "waypoints": [{ "x": 0.15, "y": 0.50 }, { "x": 0.85, "y": 0.50 }]
+        }
+      ]
+    },
+    {
+      "character": "十",
+      "gradeLevel": "P1",
+      "strokes": [
+        {
+          "strokeName": "橫",
+          "waypoints": [{ "x": 0.15, "y": 0.48 }, { "x": 0.85, "y": 0.48 }]
+        },
+        {
+          "strokeName": "豎",
+          "waypoints": [{ "x": 0.50, "y": 0.15 }, { "x": 0.50, "y": 0.88 }]
+        }
+      ]
+    },
+    {
+      "character": "木",
+      "gradeLevel": "P1",
+      "strokes": [
+        {
+          "strokeName": "橫",
+          "waypoints": [{ "x": 0.18, "y": 0.38 }, { "x": 0.82, "y": 0.38 }]
+        },
+        {
+          "strokeName": "豎",
+          "waypoints": [{ "x": 0.50, "y": 0.12 }, { "x": 0.50, "y": 0.90 }]
+        },
+        {
+          "strokeName": "撇",
+          "waypoints": [{ "x": 0.50, "y": 0.38 }, { "x": 0.18, "y": 0.80 }]
+        },
+        {
+          "strokeName": "捺",
+          "waypoints": [{ "x": 0.50, "y": 0.38 }, { "x": 0.84, "y": 0.80 }]
+        }
+      ]
+    },
+    {
+      "character": "日",
+      "gradeLevel": "P1",
+      "strokes": [
+        {
+          "strokeName": "豎",
+          "waypoints": [{ "x": 0.28, "y": 0.18 }, { "x": 0.28, "y": 0.84 }]
+        },
+        {
+          "strokeName": "橫折",
+          "waypoints": [{ "x": 0.28, "y": 0.18 }, { "x": 0.72, "y": 0.18 }, { "x": 0.72, "y": 0.84 }]
+        },
+        {
+          "strokeName": "橫",
+          "waypoints": [{ "x": 0.28, "y": 0.50 }, { "x": 0.72, "y": 0.50 }]
+        },
+        {
+          "strokeName": "橫",
+          "waypoints": [{ "x": 0.28, "y": 0.84 }, { "x": 0.72, "y": 0.84 }]
+        }
+      ]
+    }
+  ]
+}

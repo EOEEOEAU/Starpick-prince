@@ -1,0 +1,17 @@
+{
+  "name": "StarWishPrince.Narrative",
+  "rootNamespace": "StarWishPrince.Narrative",
+  "references": [
+    "StarWishPrince.Core",
+    "StarWishPrince.AudioLocalisation"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

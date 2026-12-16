@@ -1,0 +1,20 @@
+{
+  "name": "StarWishPrince.MiniGames.RadicalMatching",
+  "rootNamespace": "StarWishPrince.MiniGames.RadicalMatching",
+  "references": [
+    "StarWishPrince.Core",
+    "StarWishPrince.MiniGameFramework",
+    "StarWishPrince.AdaptiveDifficulty",
+    "StarWishPrince.LearningAnalytics",
+    "StarWishPrince.ContentPipeline"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

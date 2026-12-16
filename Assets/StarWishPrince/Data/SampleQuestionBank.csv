@@ -1,0 +1,3 @@
+id,skillCode,gradeLevel,difficulty,type,prompt,options,answer,explanation,audioText,imageHint,tags
+RAD-P1-CSV-001,RADICAL_MATCH,P1,1,radical_match,"把正確的部首配對「青」，拼出代表水很乾淨的「清」字：",氵|日|心|訁,氵,"「氵」是三點水，和水有關，所以「氵」加「青」就是「清」！",哪一個部首加上青可以拼出清字呢？,hint_water_clear,部首拼字|水部|形聲字
+RAD-P2-CSV-002,RADICAL_MATCH,P2,3,radical_match,"把正確的部首配對「包」，拼出跑步的「跑」字：",足|扌|氵|火,足,"「足」代表腳，跑步要用腳，所以「足」加「包」是「跑」！",哪一個部首加上包可以拼出跑字呢？,hint_run,部首拼字|足部|形聲字

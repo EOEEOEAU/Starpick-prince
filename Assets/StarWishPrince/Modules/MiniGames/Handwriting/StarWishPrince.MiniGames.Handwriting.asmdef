@@ -1,0 +1,17 @@
+{
+  "name": "StarWishPrince.MiniGames.Handwriting",
+  "rootNamespace": "StarWishPrince.MiniGames.Handwriting",
+  "references": [
+    "StarWishPrince.Core",
+    "StarWishPrince.MiniGameFramework"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
