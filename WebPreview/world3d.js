@@ -108,12 +108,15 @@ window.StarWish3DWorld = (() => {
     const y2 = y * cosP - z1 * sinP;
     const z2 = y * sinP + z1 * cosP;
 
-    const depth = z2 + camDist;
-    const fov = 780;
+    // Responsive FOV: automatically scales smoothly for mobile portrait screens!
+    const widthRatio = Math.min(1, canvas.width / 860);
+    const effectiveDist = camDist + (1 - widthRatio) * 520;
+    const depth = z2 + effectiveDist;
+    const fov = 780 * (0.58 + 0.42 * widthRatio);
     const scale = fov / Math.max(140, depth);
     return {
       sx: canvas.width * 0.5 + x1 * scale,
-      sy: canvas.height * 0.53 + y2 * scale,
+      sy: canvas.height * 0.54 + y2 * scale,
       scale,
       depth
     };
@@ -721,8 +724,8 @@ window.StarWish3DWorld = (() => {
   function resizeCanvas() {
     if (!canvas) return;
     const rect = canvas.parentElement.getBoundingClientRect();
-    canvas.width = Math.max(360, Math.floor(rect.width));
-    canvas.height = 600;
+    canvas.width = Math.max(300, Math.floor(rect.width));
+    canvas.height = Math.max(360, Math.floor(rect.height) || (window.innerWidth <= 820 ? 430 : 600));
   }
 
   function bindEvents() {
